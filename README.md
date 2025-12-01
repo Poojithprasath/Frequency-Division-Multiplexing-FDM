@@ -40,58 +40,89 @@ Frequency Division Multiplexing (FDM) is a technique in which multiple message s
 ```sci
 clc;clear;close;
 
-fs = 1000;
-t = linspace(0, 1, fs);
+fs = 58400;
+t = 0:1/fs:0.03;
 
-freqs = [5 10 15 20 25 30];
+m1 = 5.5*sin(2*%pi*429*t);
+m2 = 5.6*sin(2*%pi*439*t);
+m3 = 5.7*sin(2*%pi*449*t);
+m4 = 5.8*sin(2*%pi*459*t);
+m5 = 5.9*sin(2*%pi*469*t);
+m6 = 6*sin(2*%pi*479*t);
 
-signals = zeros(6, length(t));
-for i = 1:6
-    signals(i,:) = sin(2*%pi*freqs(i)*t);
-end
+fc = [4290 4390 4490 4590 4690 4790];
 
-fdm_signal = sum(signals, "r");
+c1 = 11*cos(2*%pi*fc(1)*t);
+c2 = 11.2*cos(2*%pi*fc(2)*t);
+c3 = 11.4*cos(2*%pi*fc(3)*t);
+c4 = 11.6*cos(2*%pi*fc(4)*t);
+c5 = 11.8*cos(2*%pi*fc(5)*t);
+c6 = 12*cos(2*%pi*fc(6)*t);
 
-order = 51;
-cutoff = 8 / (fs/2);    
-h = wfir("lp", order, cutoff, "hm", "sum");
+s1 = m1 .* c1;
+s2 = m2 .* c2;
+s3 = m3 .* c3;
+s4 = m4 .* c4;
+s5 = m5 .* c5;
+s6 = m6 .* c6;
 
-demux_signals = zeros(6, length(t));
+s = s1 + s2 + s3 + s4 + s5 + s6;
 
-for i=1:6
-    mixed = fdm_signal .* sin(2*%pi*freqs(i)*t);
-    temp = filter(h, 1, mixed);
-    demux_signals(i,:) = temp(1:length(t));
-end
+d1 = 2 * s .* c1;
+d2 = 2 * s .* c2;
+d3 = 2 * s .* c3;
+d4 = 2 * s .* c4;
+d5 = 2 * s .* c5;
+d6 = 2 * s .* c6;
+
+cutoff = 585;  
+
+function y = fft_lowpass(x, cutoff, fs)
+    N = length(x);
+    X = fft(x);
+    f = (0:N-1)*(fs/N);
+    mask = (f <= cutoff);
+
+    Y = X .* mask;
+    y = real(ifft(Y));
+endfunction
+
+r1 = fft_lowpass(d1, cutoff, fs);
+r2 = fft_lowpass(d2, cutoff, fs);
+r3 = fft_lowpass(d3, cutoff, fs);
+r4 = fft_lowpass(d4, cutoff, fs);
+r5 = fft_lowpass(d5, cutoff, fs);
+r6 = fft_lowpass(d6, cutoff, fs);
 
 scf(1); clf;
-for i = 1:6
-    subplot(3,2,i);
-    plot(t, signals(i,:));
-    title("Original Signal f=" + string(freqs(i)));
-end
+
+subplot(6,2,1);  plot(t, m1);
+subplot(6,2,3);  plot(t, m2);
+subplot(6,2,5);  plot(t, m3);
+subplot(6,2,7); plot(t, m4);
+subplot(6,2,9); plot(t, m5);
+subplot(6,2,11); plot(t, m6);
+
+subplot(6,2,2);  plot(t, r1);
+subplot(6,2,4);  plot(t, r2);
+subplot(6,2,6);  plot(t, r3);
+subplot(6,2,8); plot(t, r4);
+subplot(6,2,10); plot(t, r5);
+subplot(6,2,12); plot(t, r6);
 
 scf(2); clf;
-plot(t, fdm_signal);
-title("FDM Signal");
+subplot(1,1,1);  plot(t, s);title("FDM Signal");
 
-scf(3); clf;
-for i = 1:6
-    subplot(3,2,i);
-    plot(t, demux_signals(i,:));
-    title("Recovered f=" + string(freqs(i)));
-end
 ```
 
 ---
 
 ### Output Waveform:
 
-<img width="610" height="460" alt="image" src="https://github.com/user-attachments/assets/5164b238-0f17-427d-80aa-cec3cb50ec32" />
+<img width="1913" height="1135" alt="image" src="https://github.com/user-attachments/assets/93cc0377-5e48-41c6-b199-0e8fc0a97829" />
 
-<img width="610" height="460" alt="image" src="https://github.com/user-attachments/assets/407c1f0b-b832-4a76-9bbb-1811ea3213ba" />
 
-<img width="610" height="460" alt="image" src="https://github.com/user-attachments/assets/341ea55b-12b2-47ab-b3b6-06939e5db665" />
+<img width="1845" height="1019" alt="image" src="https://github.com/user-attachments/assets/546b0637-af68-4a0c-92d3-ed70f993bfdb" />
 
 ---
 
