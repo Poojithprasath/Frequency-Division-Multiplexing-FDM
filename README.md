@@ -128,6 +128,12 @@ subplot(1,1,1);  plot(t, s);title("FDM Signal");
 
 ### Tabulation:
 
+![WhatsApp Image 2025-12-04 at 10 46 56 AM](https://github.com/user-attachments/assets/467a9fa1-5f73-4b8e-96ac-405357d479ee)
+
+![WhatsApp Image 2025-12-04 at 10 47 08 AM](https://github.com/user-attachments/assets/e9a10479-c464-4516-a8b1-8eab60b6a4bb)
+
+
+
 
 
 ---
